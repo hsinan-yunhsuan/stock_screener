@@ -1,0 +1,31 @@
+name: tw-screener
+
+on:
+  schedule:
+    - cron: "30 7 * * 1-5"   # UTC 07:30 = 台灣 15:30，週一到週五
+  workflow_dispatch:
+    inputs:
+      test_limit:
+        description: "只掃前 N 檔（測試用，0 = 全部）"
+        required: false
+        default: "0"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: python tw_stock_line_screener.py
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          TEST_LIMIT: ${{ github.event.inputs.test_limit }}
